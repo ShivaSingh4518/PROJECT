@@ -1,0 +1,296 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live Shopping Rooms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #131a2b;
+        --muted: #8aa0b7;
+        --accent: #5eead4;
+        --accent-2: #60a5fa;
+        --danger: #f43f5e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial; color: white; background: linear-gradient(180deg, #0b1020 0%, #0f1630 100%);
+      }
+      .container { display: grid; grid-template-columns: 320px 1fr 360px; gap: 16px; padding: 16px; min-height: 100vh; }
+      .card { background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(6px); }
+      .left, .center, .right { padding: 16px; }
+      h1 { font-size: 20px; margin: 0 0 12px; }
+      h2 { font-size: 16px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+      input, button, select { font: inherit; }
+      input[type=text] { width: 100%; padding: 10px 12px; color: white; background: #0f1730; border: 1px solid #203055; border-radius: 10px; outline: none; }
+      button.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0b1020; border: 0; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+      button.ghost { background: transparent; border: 1px solid #203055; color: white; padding: 10px 14px; border-radius: 10px; cursor: pointer; }
+      .row { display: flex; gap: 8px; align-items: center; }
+      .stack { display: grid; gap: 10px; }
+      .queue, .chat, .cart { height: 38vh; overflow: auto; padding: 8px; background: #0c1327; border-radius: 12px; border: 1px solid #22335a; }
+      .badge { font-size: 12px; background: #132241; color: var(--accent); padding: 4px 8px; border-radius: 999px; border: 1px solid #24406e; }
+      .pill { padding: 6px 10px; border-radius: 999px; background: #101a35; border: 1px solid #29406e; font-size: 12px; color: #cfe3ff; }
+      .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 52vh; }
+      video { width: 100%; height: 100%; object-fit: cover; background: #050a18; border-radius: 12px; border: 1px solid #22335a; }
+      .chat .msg { margin-bottom: 8px; }
+      .msg .from { font-size: 12px; color: var(--muted); }
+      .msg .text { padding: 8px 10px; background: #0e1836; border: 1px solid #22335a; border-radius: 10px; display: inline-block; margin-top: 4px; }
+      .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 8px; background: #0e1836; border: 1px solid #22335a; border-radius: 10px; margin-bottom: 8px; }
+      .footer { text-align: center; color: var(--muted); padding: 12px; }
+      .label { color: var(--muted); font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="left card">
+        <h1>Seller Dashboard</h1>
+        <div class="stack">
+          <div>
+            <h2>Room Controls</h2>
+            <div class="row">
+              <input id="roomId" type="text" placeholder="room-123" />
+              <button class="primary" id="createRoom">Create</button>
+              <button class="ghost" id="joinAsHost">Join as Host</button>
+            </div>
+            <div class="row" style="margin-top:8px; gap:12px;">
+              <span class="badge" id="roomInfo">No room</span>
+              <button class="ghost" id="inviteNext">Invite Next</button>
+            </div>
+          </div>
+
+          <div>
+            <h2>Queue</h2>
+            <div class="queue" id="queue"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="center card">
+        <h1>Live Room</h1>
+        <div class="video-grid">
+          <video id="localVideo" autoplay playsinline muted></video>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="ghost" id="toggleCam">Toggle Camera</button>
+          <button class="ghost" id="toggleMic">Toggle Mic</button>
+        </div>
+      </div>
+
+      <div class="right card">
+        <h1>Customer Side</h1>
+        <div class="stack">
+          <div>
+            <h2>Join a Room</h2>
+            <div class="row">
+              <input id="joinRoomId" type="text" placeholder="room-123" />
+              <button class="primary" id="joinAsBuyer">Join</button>
+            </div>
+            <div style="margin-top:6px;" class="label" id="queueState">Not queued</div>
+          </div>
+
+          <div>
+            <h2>Chat</h2>
+            <div class="chat" id="chat"></div>
+            <div class="row" style="margin-top:8px;">
+              <input id="chatInput" type="text" placeholder="Type message..." />
+              <button class="ghost" id="sendChat">Send</button>
+            </div>
+          </div>
+
+          <div>
+            <h2>Cart</h2>
+            <div class="cart" id="cart"></div>
+            <div class="row">
+              <input id="sku" type="text" placeholder="SKU123" />
+              <button class="ghost" id="addSku">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="footer">Prototype: WebRTC + Socket.IO signaling</div>
+      </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" integrity="sha384-Ll7eYo1TPwTqXbcr6pwD9QvY2zxfmJGHQWUVnTqLc8du9Xqs1ETQMfYx0dXk5qkQ" crossorigin="anonymous"></script>
+    <script>
+      const socket = io();
+      const roomInfo = document.getElementById('roomInfo');
+      const queueEl = document.getElementById('queue');
+      const queueState = document.getElementById('queueState');
+      const chatEl = document.getElementById('chat');
+      const cartEl = document.getElementById('cart');
+
+      // Media
+      let localStream; let pc; let remoteStream;
+      const iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+      // Room tracking
+      let lastRoomState = null;
+      let hostSocketId = null;
+
+      async function ensurePc() {
+        if (pc) return pc;
+        pc = new RTCPeerConnection({ iceServers });
+        remoteStream = new MediaStream();
+        document.getElementById('remoteVideo').srcObject = remoteStream;
+        pc.ontrack = (ev) => {
+          ev.streams[0].getTracks().forEach(t => remoteStream.addTrack(t));
+        };
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate && currentPeerId) {
+            socket.emit('webrtc-ice', { to: currentPeerId, candidate: ev.candidate });
+          }
+        };
+        return pc;
+      }
+
+      async function ensureLocalStream() {
+        if (localStream) return localStream;
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById('localVideo').srcObject = localStream;
+        return localStream;
+      }
+
+      function addLocalTracks() {
+        if (!pc || !localStream) return;
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+
+      // UI events - Seller side
+      document.getElementById('createRoom').onclick = () => {
+        const roomId = document.getElementById('roomId').value.trim();
+        socket.emit('create-room', { roomId });
+      };
+      document.getElementById('joinAsHost').onclick = async () => {
+        const roomId = document.getElementById('roomId').value.trim();
+        // Prepare media early for the host
+        await ensureLocalStream();
+        await ensurePc();
+        addLocalTracks();
+        socket.emit('join-room', { roomId, as: 'host' });
+      };
+      document.getElementById('inviteNext').onclick = () => socket.emit('invite-next');
+
+      // Customer side
+      document.getElementById('joinAsBuyer').onclick = () => {
+        const roomId = document.getElementById('joinRoomId').value.trim();
+        socket.emit('join-room', { roomId, as: 'buyer' });
+      };
+
+      // Chat
+      document.getElementById('sendChat').onclick = () => {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        socket.emit('chat', text);
+        input.value = '';
+      };
+
+      // Cart
+      document.getElementById('addSku').onclick = () => {
+        const sku = document.getElementById('sku').value.trim();
+        if (!sku) return;
+        socket.emit('cart:add', { sku, qty: 1 });
+      };
+
+      function renderCart(items) {
+        cartEl.innerHTML = '';
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'cart-item';
+          row.innerHTML = `<span>${item.sku}</span><button class="ghost">Remove</button>`;
+          row.querySelector('button').onclick = () => socket.emit('cart:remove', item.sku);
+          cartEl.appendChild(row);
+        });
+      }
+
+      // WebRTC pairing: host <-> invited buyer
+      let currentPeerId = null; // socket id of the other peer
+
+      socket.on('room-created', ({ roomId }) => {
+        roomInfo.textContent = `Room: ${roomId}`;
+      });
+      socket.on('room-state', (state) => {
+        lastRoomState = state;
+        hostSocketId = state && state.hostId ? state.hostId : null;
+        queueEl.innerHTML = '';
+        if (!state) return;
+        state.queue.forEach((id, idx) => {
+          const pill = document.createElement('div');
+          pill.className = 'pill';
+          pill.textContent = `#${idx+1} ${id}`;
+          queueEl.appendChild(pill);
+        });
+      });
+      socket.on('queued', () => {
+        queueState.textContent = 'In queue. Waiting for invite...';
+      });
+      socket.on('invited', async () => {
+        queueState.textContent = 'Invited to stage. Connecting...';
+        // Target the host for the offer
+        if (hostSocketId) { currentPeerId = hostSocketId; }
+        await ensureLocalStream();
+        await ensurePc();
+        addLocalTracks();
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket.emit('webrtc-offer', { to: getHostId(), description: offer });
+      });
+      socket.on('error-message', (m) => alert(m));
+      socket.on('chat', ({ from, message, role }) => {
+        const div = document.createElement('div');
+        div.className = 'msg';
+        div.innerHTML = `<div class="from">${role} ${from.slice(0,6)}</div><div class="text">${message}</div>`;
+        chatEl.appendChild(div);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      });
+      socket.on('cart:state', renderCart);
+      socket.on('room-ended', () => {
+        alert('Room ended');
+        window.location.reload();
+      });
+
+      function getHostId() {
+        // Prefer explicit host id from room state; fallback to currentPeerId if set
+        return hostSocketId || currentPeerId;
+      }
+
+      // Signaling handlers
+      socket.on('webrtc-offer', async ({ from, description }) => {
+        currentPeerId = from;
+        await ensureLocalStream();
+        await ensurePc();
+        addLocalTracks();
+        await pc.setRemoteDescription(description);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('webrtc-answer', { to: from, description: answer });
+      });
+
+      socket.on('webrtc-answer', async ({ from, description }) => {
+        currentPeerId = from;
+        if (!pc) return;
+        await pc.setRemoteDescription(description);
+      });
+
+      socket.on('webrtc-ice', async ({ from, candidate }) => {
+        if (!pc) return;
+        try { await pc.addIceCandidate(candidate); } catch (e) { console.error(e); }
+      });
+
+      // Media toggles
+      document.getElementById('toggleCam').onclick = async () => {
+        await ensureLocalStream();
+        localStream.getVideoTracks().forEach(t => t.enabled = !t.enabled);
+      };
+      document.getElementById('toggleMic').onclick = async () => {
+        await ensureLocalStream();
+        localStream.getAudioTracks().forEach(t => t.enabled = !t.enabled);
+      };
+    </script>
+  </body>
+</html>
