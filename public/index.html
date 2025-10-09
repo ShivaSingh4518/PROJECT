@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Shopping Room</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Live Shopping Application</h1>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <h2>Seller Console</h2>
+      <div class="row">
+        <input id="sellerName" placeholder="Seller Name" />
+        <button id="createRoom">Create Live Room</button>
+      </div>
+      <div class="row">
+        <span>Room ID:</span>
+        <code id="roomId">—</code>
+        <button id="inviteNext" disabled>Invite Next from Queue</button>
+      </div>
+      <div class="row">
+        <strong>Queue:</strong> <span id="queueSize">0</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Customer Lobby</h2>
+      <div class="row">
+        <input id="buyerName" placeholder="Your Name" />
+        <input id="joinRoomId" placeholder="Room ID" />
+        <button id="joinRoom">Join Queue</button>
+      </div>
+      <div class="row">
+        <span id="inviteStatus">Waiting to join…</span>
+      </div>
+
+      <div class="row grid">
+        <div>
+          <h3>Products</h3>
+          <ul id="products"></ul>
+        </div>
+        <div>
+          <h3>Cart</h3>
+          <ul id="cart"></ul>
+          <button id="checkout" disabled>Checkout</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Live Chat & Video</h2>
+      <div class="video-row">
+        <video id="localVideo" autoplay playsinline muted></video>
+        <video id="remoteVideo" autoplay playsinline></video>
+      </div>
+      <div class="chat">
+        <div id="messages" class="messages"></div>
+        <div class="row">
+          <input id="chatInput" placeholder="Type a message" />
+          <button id="sendChat">Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
